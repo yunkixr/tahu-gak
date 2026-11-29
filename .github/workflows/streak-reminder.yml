@@ -1,4 +1,4 @@
-name: Pengingat streak
+name: Pengingat streak + bot
 
 on:
   schedule:
@@ -9,13 +9,14 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: streak-reminder
   cancel-in-progress: false
 
 jobs:
-  remind:
+  tick:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -24,18 +25,38 @@ jobs:
           sparse-checkout: |
             .github/scripts
             js/core/reminderText.js
+            js/data/bank
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Kirim notifikasi
+      - name: Siapkan
         working-directory: .github/scripts
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: |
-          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
-            echo "Secret FIREBASE_SERVICE_ACCOUNT belum diisi, dilewati."
-            exit 0
-          fi
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then echo "Secret FIREBASE_SERVICE_ACCOUNT belum diisi."; exit 0; fi
           cp ../../js/core/reminderText.js ./reminderText.mjs
           npm install --no-save --no-audit --no-fund firebase-admin@12 web-push@3
+      - name: Kirim notifikasi
+        id: remind
+        continue-on-error: true
+        working-directory: .github/scripts
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then echo "Dilewati."; exit 0; fi
           node streak-reminder.mjs
+      - name: Bot pemantau Telegram
+        if: always()
+        working-directory: .github/scripts
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GITHUB_TOKEN: ${{ github.token }}
+          REMINDER_OUTCOME: ${{ steps.remind.outcome }}
+        run: |
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ] || [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then
+            echo "Secret bot belum lengkap (TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID), bot dilewati."; exit 0
+          fi
+          node monitor.mjs

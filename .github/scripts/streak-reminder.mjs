@@ -1,10 +1,11 @@
-// Dijalankan GitHub Action tiap jam: kirim notifikasi streak ke pemain yang belum main hari ini.
+// Dijalankan tiap detak workflow "Pengingat streak + bot": kirim notifikasi streak ke pemain yang belum main hari ini.
 // Butuh secret FIREBASE_SERVICE_ACCOUNT (JSON kunci akun layanan Firebase).
 // Kunci VAPID dibuat otomatis sekali dan disimpan di Firestore:
 //   config/vapid  → kunci publik + privat (tidak bisa dibaca aplikasi, aturan Firestore menolak)
 //   config/public → kunci publik saja (dibaca aplikasi untuk berlangganan)
 import admin from 'firebase-admin';
 import webpush from 'web-push';
+import { writeFileSync } from 'node:fs';
 import { planReminders } from './plan.mjs';
 
 const sa = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
@@ -46,3 +47,5 @@ for (const p of plan) {
   }
 }
 console.log(`Langganan aktif: ${snap.size}. Diingatkan: ${sent}. Langganan kedaluwarsa: ${gone}. Gagal: ${failed}.`);
+// Hasil untuk bot pemantau (langkah berikutnya di workflow yang sama).
+writeFileSync('reminder-result.json', JSON.stringify({ active: snap.size, sent, gone, failed }));

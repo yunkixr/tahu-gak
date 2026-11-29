@@ -45,7 +45,7 @@ Jadwal bawaan GitHub sering molor berjam-jam, jadi pemicu utamanya cron-job.org 
    File ini kunci utama proyekmu: jangan dibagikan ke siapa pun.
 2. Repo GitHub → **Settings → Secrets and variables → Actions → New repository secret**,
    nama `FIREBASE_SERVICE_ACCOUNT`, isi dengan seluruh isi file JSON tadi.
-3. Tab **Actions → Pengingat streak → Run workflow** sekali (membuat kunci notifikasi otomatis).
+3. Tab **Actions → Pengingat streak + bot → Run workflow** sekali (membuat kunci notifikasi otomatis).
 4. Di HP: install aplikasinya dulu, lalu **Profil → Notifikasi streak** → nyalakan → izinkan notifikasi.
    iPhone: notifikasi hanya jalan dari aplikasi yang dipasang di Layar Utama (iOS 16.4 ke atas).
 5. Pemicu tepat waktu (gratis):
@@ -58,6 +58,22 @@ Jadwal bawaan GitHub sering molor berjam-jam, jadi pemicu utamanya cron-job.org 
      - Advanced → Request method **POST**; headers `Authorization: Bearer <token>`,
        `Accept: application/vnd.github+json`, `Content-Type: application/json`; request body `{"ref":"main"}`
    - Tekan **Test run**: hasilnya harus `204`. Di tab Actions muncul run baru "Pengingat streak".
+
+## Bot pemantau Telegram
+
+Laporan harian (sekitar 21.00 WIB), kabar pemain baru, dan peringatan kalau situs mati, deploy gagal,
+soal harian belum masuk, atau notifikasi gagal. Jalan di workflow yang sama dengan pengingat streak, jadi tidak
+butuh server berbayar. Perintah: /status, /stats, /top, /notif, /laporan, /help.
+
+1. Di Telegram, chat **@BotFather** → `/newbot` → isi nama dan username bot → salin **token**-nya.
+2. Chat **@userinfobot** → salin angka **Id** milikmu (chat ID).
+3. Repo GitHub → **Settings → Secrets and variables → Actions → New repository secret**:
+   `TELEGRAM_BOT_TOKEN` = token tadi, `TELEGRAM_CHAT_ID` = Id tadi.
+4. Buka bot-mu di Telegram dan tekan **Start**.
+5. Tab **Actions → Pengingat streak + bot → Run workflow**. Bot akan menyapa begitu tersambung.
+
+Bot hanya menjawab chat ID pemilik. Balasan perintah datang saat server berdetak (paling lama sekitar
+15 menit kalau cron-job.org dari langkah 5 di atas sudah dipasang).
 
 ## Update
 
