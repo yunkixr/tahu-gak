@@ -55,6 +55,9 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           GITHUB_TOKEN: ${{ github.token }}
           REMINDER_OUTCOME: ${{ steps.remind.outcome }}
+          # Bot dipakai bersama Stella: hanya kirim, jangan baca pesan (biar Stella tetap jalan normal).
+          # Set variable TELEGRAM_SEND_ONLY=false kalau nanti pakai bot khusus yang boleh membalas perintah.
+          TELEGRAM_SEND_ONLY: ${{ vars.TELEGRAM_SEND_ONLY || 'true' }}
         run: |
           if [ -z "$FIREBASE_SERVICE_ACCOUNT" ] || [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then
             echo "Secret bot belum lengkap (TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID), bot dilewati."; exit 0

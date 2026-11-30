@@ -97,8 +97,17 @@ export async function run({ db, fetch, env, now = Date.now(), bankDir = '../../j
 
   const outbox = [];
   // ── Perintah dari pemilik ──
+  // Kalau bot dipakai bersama (mis. Stella yang diatur bot builder lewat webhook), Telegram menolak getUpdates
+  // dengan 409. Di mode itu bot ini cuma MENGIRIM laporan & peringatan, tidak pernah membaca pesan,
+  // supaya tidak merebut pesan dari pengelola bot yang asli.
   let updates = [];
-  try { updates = await tg('getUpdates', { offset: (state.offset || 0) + 1, timeout: 0, allowed_updates: ['message'] }); } catch (e) { log(`getUpdates gagal: ${e.message.replace(token, '***')}`); }
+  if (env.TELEGRAM_SEND_ONLY === 'true') state.sendOnly = true;
+  if (!state.sendOnly) {
+    try { updates = await tg('getUpdates', { offset: (state.offset || 0) + 1, timeout: 0, allowed_updates: ['message'] }); } catch (e) {
+      if (/\b409\b/.test(e.message)) { state.sendOnly = true; log('Bot dipakai bersama (webhook aktif): mode kirim saja.'); }
+      else log(`getUpdates gagal: ${e.message.replace(token, '***')}`);
+    }
+  }
   let handled = 0;
   for (const u of updates) {
     state.offset = Math.max(state.offset || 0, u.update_id);
@@ -112,7 +121,9 @@ export async function run({ db, fetch, env, now = Date.now(), bankDir = '../../j
 
   // ── Sapaan pertama ──
   if (!state.greeted) {
-    outbox.unshift(`Bot pemantau <b>tahu gak?</b> sudah tersambung.\n\n${answer('help', s, h, now)}`);
+    outbox.unshift(state.sendOnly
+      ? `Pemantau <b>tahu gak?</b> sudah tersambung ke bot ini.\n\nKamu bakal dapat laporan harian sekitar jam 21.00 WIB, kabar pemain baru, dan peringatan kalau ada masalah. Perintah seperti /status tidak dibalas dari sini karena bot ini diatur layanan lain.`
+      : `Bot pemantau <b>tahu gak?</b> sudah tersambung.\n\n${answer('help', s, h, now)}`);
     state.greeted = true;
     state.lastPlayerCreatedAt = Math.max(0, ...players.map((p) => p.createdAt || 0)); // jangan banjiri dengan pemain lama
   }

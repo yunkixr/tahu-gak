@@ -65,12 +65,16 @@ Laporan harian (sekitar 21.00 WIB), kabar pemain baru, dan peringatan kalau situ
 soal harian belum masuk, atau notifikasi gagal. Jalan di workflow yang sama dengan pengingat streak, jadi tidak
 butuh server berbayar. Perintah: /status, /stats, /top, /notif, /laporan, /help.
 
-1. Di Telegram, chat **@BotFather** → `/newbot` → isi nama dan username bot → salin **token**-nya.
+Dipasang di bot **Stella** dalam mode *kirim saja*: laporan, kabar pemain baru, dan peringatan masuk lewat
+Stella, tapi bot ini tidak pernah membaca pesan, jadi Stella tetap berjalan seperti biasa. Perintah /status dkk.
+hanya aktif kalau memakai bot khusus (set repository variable `TELEGRAM_SEND_ONLY` = `false`).
+
+1. Di Telegram, chat **@BotFather** → `/mybots` → pilih Stella → **API Token** → salin token-nya.
 2. Chat **@userinfobot** → salin angka **Id** milikmu (chat ID).
 3. Repo GitHub → **Settings → Secrets and variables → Actions → New repository secret**:
    `TELEGRAM_BOT_TOKEN` = token tadi, `TELEGRAM_CHAT_ID` = Id tadi.
-4. Buka bot-mu di Telegram dan tekan **Start**.
-5. Tab **Actions → Pengingat streak + bot → Run workflow**. Bot akan menyapa begitu tersambung.
+4. Pastikan kamu sudah pernah menekan **Start** di Stella.
+5. Tab **Actions → Pengingat streak + bot → Run workflow**. Stella akan mengirim pesan "sudah tersambung".
 
 Bot hanya menjawab chat ID pemilik. Balasan perintah datang saat server berdetak (paling lama sekitar
 15 menit kalau cron-job.org dari langkah 5 di atas sudah dipasang).
