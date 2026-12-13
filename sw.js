@@ -1,5 +1,5 @@
 // tahu gak? — service worker: aplikasi tetap jalan tanpa internet, dan menerima notifikasi streak.
-const VERSION = 'tahugak-20261212-1038-4590da25';
+const VERSION = 'tahugak-20261213-1039-b59e25a5';
 const FILES = [
   "./",
   "css/styles.css",
